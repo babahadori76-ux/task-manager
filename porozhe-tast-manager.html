@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Task Manager</title>
+<style>
+:root { --navy: #263F68; --blue: #FFF176; --bg: #DDF2FB; --sidebar-bg: #B9E3F5; --muted: #7b8498; --line: #e7eaf1; --accent: #FFF176; }
+
+/* طرح شماره ۲ */
+body.theme-2 { --navy: #263F68; --blue: #8B1728; --bg: #263F68;  --sidebar-bg: #FFF8E9; --muted: #d3c9b9; --line: #e9dfd0; --accent: #8B1728; }
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Arial,Helvetica,sans-serif;color:#20283a;min-height:100vh}
+.layout{display:flex;min-height:100vh}
+.sidebar { width: 230px; background: var(--sidebar-bg); color: var(--navy); padding: 30px 20px; display: flex; flex-direction: column; }
+.brand{font-size:22px;font-weight:700;margin:5px 8px 42px}
+.brand span{color:#8fb0ff}
+.nav-label{font-size:11px;letter-spacing:1.5px;color:#aab8d5;margin:0 10px 12px}
+.nav-item{padding:13px 14px;border-radius:10px;margin-bottom:7px;color:#dce5fa;font-size:14px}
+.nav-item.active{background:#38548b;color:white}
+.sidebar-note{margin-top:auto;color:#b9c7e2;font-size:12px;line-height:1.6;padding:12px}
+.main{flex:1;padding:34px clamp(18px,4vw,55px);max-width:1300px;margin:auto;width:100%}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:30px;gap:15px}
+h1{font-size:28px;margin:0 0 7px;color:#202d49}
+.sub{margin:0;color:var(--muted);font-size:14px}
+.date{color:var(--muted);font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:25px}
+.stat,.panel{background:white;border:1px solid var(--line);border-radius:15px;box-shadow:0 5px 18px rgba(32,52,95,.035)}
+.stat{padding:20px}
+.stat-label{color:var(--muted);font-size:13px;margin-bottom:12px}
+.stat-value{font-size:29px;font-weight:700;color:#25375e}
+.stat-foot{font-size:12px;color:#8790a3;margin-top:7px}
+.content{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(270px,.8fr);gap:18px;align-items:start}
+.panel{padding:22px}
+.panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;gap:10px}
+h2{font-size:17px;margin:0;color:#263653}
+.small-muted{font-size:12px;color:var(--muted)}
+label{display:block;font-size:13px;font-weight:600;margin:13px 0 7px;color:#48536a}
+input,textarea{width:100%;border:1px solid #dfe4ee;border-radius:9px;padding:11px 12px;font:inherit;font-size:14px;color:#25304a;background:#fff}
+textarea{min-height:78px;resize:vertical}
+input:focus,textarea:focus{outline:2px solid #d9e4ff;border-color:#7896df}
+button{border:0;border-radius:9px;padding:10px 13px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+button:hover{filter:brightness(.97)}
+.primary { background: var(--blue); color: white;}
+.light{background:#edf1fa;color:#34528f}
+.green { background: #263F68; color: white;}
+.red { background: #8B1728; color: white; }
+.form-actions{display:flex;gap:8px;margin-top:15px}
+.form-actions button{flex:1}
+.task-list{display:grid;gap:11px}
+.task{border:1px solid var(--line);border-radius:11px;padding:14px;display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.task.done{background:#fbfdfb}
+.task.done .task-name{text-decoration:line-through;color:#8992a2}
+.task-name{font-weight:700;font-size:14px;margin-bottom:6px;overflow-wrap:anywhere}
+.task-desc{font-size:12px;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
+.pill{display:inline-block;margin-top:9px;border-radius:20px;padding:4px 8px;font-size:11px;background:#fff4dc;color:#936512}
+.done .pill{background:#e7f6ec;color:#267348}
+.task-buttons{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.task-buttons button{padding:7px 9px;font-size:11px}
+.empty{border:1px dashed #d9deea;border-radius:10px;padding:25px;text-align:center;color:#8b93a4;font-size:13px}
+.progress-wrap{margin:12px 0 20px}
+.progress-label{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:8px}
+.progress{height:8px;background:#edf0f6;border-radius:10px;overflow:hidden}
+.progress-bar{height:100%;width:0;background:#5c82d5;border-radius:10px;transition:width .2s}
+.tip{margin-top:16px;background:#f2f5fc;border-radius:10px;padding:13px;color:#65728c;font-size:12px;line-height:1.6}
+.footer{margin-top:22px;color:#9aa1af;font-size:11px;text-align:right}
+@media(max-width:850px){.sidebar{width:185px}.content{grid-template-columns:1fr}}
+@media(max-width:600px){.layout{display:block}.sidebar{width:100%;padding:16px 18px}.brand{margin:0 0 14px}.sidebar .nav-label,.sidebar .nav-item,.sidebar-note{display:none}.main{padding:23px 15px}.stats{gap:9px}.stat{padding:13px}.stat-value{font-size:23px}.stat-label{font-size:11px}.topbar{align-items:flex-start;flex-direction:column}.task{flex-direction:column}.task-buttons{justify-content:flex-start}}
+body{ margin: 0; background: var(--bg); font-family: Arial, Helvetica, sans-serif; color: #20283a; min-height: 100vh; }
+.stat, .panel { background: white; border: 1px solid var(--line); border-radius: 15px; box-shadow: 0 5px 18px rgba(32,52,95,.035);}
+
+
+.theme-switcher {
+  display: flex;
+  gap: 12px;
+  padding: 12px 8px;
+}
+
+.theme-circle {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 3px solid white;
+  cursor: pointer;
+}
+
+.blue-circle {
+  background: #B9E3F5;
+}
+
+.burgundy-circle {
+  background: #8B1728;
+}
+
+
+/* Theme 2 */
+
+body.theme-2 .main {
+  color: #FFF8E9;
+}
+
+body.theme-2 h1,
+body.theme-2 .date {
+  color: #FFF8E9;
+}
+
+body.theme-2 .sub {
+  color: #e1d8ca;
+}
+
+body.theme-2 .sidebar {
+  color: #263F68;
+}
+
+body.theme-2 .brand span {
+  color: #8B1728;
+}
+
+body.theme-2 .nav-label {
+  color: #8B1728;
+}
+
+body.theme-2 .nav-item {
+  color: #263F68;
+}
+
+body.theme-2 .nav-item.active {
+  background: #8B1728;
+  color: white;
+}
+
+body.theme-2 .sidebar-note {
+  color: #263F68;
+}
+
+body.theme-2 .stat-value,
+body.theme-2 h2 {
+  color: #263F68;
+}
+
+body.theme-2 .pill {
+  background: #8B1728;
+  color: white;
+}
+
+body.theme-2 .done .pill {
+  background: #263F68;
+  color: white;
+}
+
+body.theme-2 .progress-bar {
+  background: #8B1728;
+}
+
+
+
+/* Yellow Overview in Theme 1 */
+
+body:not(.theme-2) .nav-item.active {
+  background: #FFF176;
+  color: #20345f;
+}
+
+</style>
+</head>
+
+<body>
+<div class="layout">
+
+  <aside class="sidebar">
+    <div class="brand">Task<span>Manager</span></div>
+
+    <div class="nav-label">WORKSPACE</div>
+
+    <div class="nav-item active">▦ &nbsp; Overview</div>
+    <div class="nav-item">✓ &nbsp; My Tasks</div>
+
+    <div class="theme-switcher">
+      <button class="theme-circle blue-circle"
+              onclick="changeTheme('theme-1')"
+              title="طرح شماره ۱"></button>
+
+      <button class="theme-circle burgundy-circle"
+              onclick="changeTheme('theme-2')"
+              title="طرح شماره ۲"></button>
+    </div>
+    </aside>
+</body>
+
+  <main class="main">
+    <header class="topbar">
+      <div><h1>My Tasks</h1><p class="sub">Plan your day and keep track of your progress.</p></div>
+      <div class="date" id="today"></div>
+    </header>
+
+    <section class="stats">
+      <div class="stat"><div class="stat-label">Total Tasks</div><div class="stat-value" id="totalCount">0</div><div class="stat-foot">Tasks in your list</div></div>
+      <div class="stat"><div class="stat-label">Completed</div><div class="stat-value" id="doneCount">0</div><div class="stat-foot">Tasks finished</div></div>
+      <div class="stat"><div class="stat-label">Pending</div><div class="stat-value" id="pendingCount">0</div><div class="stat-foot">Still to do</div></div>
+    </section>
+
+    <section class="content">
+      <div class="panel">
+        <div class="panel-head"><h2>All Tasks</h2><span class="small-muted" id="listCount">0 items</span></div>
+        <div class="progress-wrap">
+          <div class="progress-label"><span>Daily progress</span><strong id="progressText">0%</strong></div>
+          <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+        </div>
+        <div class="task-list" id="taskList"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h2 id="formHeading">Add a New Task</h2></div>
+        <form id="taskForm">
+          <label for="taskTitle">Task title</label>
+          <input id="taskTitle" maxlength="100" placeholder="e.g. Study Python" required>
+          <label for="taskDescription">Description</label>
+          <textarea id="taskDescription" maxlength="1000" placeholder="Add some details (optional)"></textarea>
+          <div class="form-actions">
+            <button class="primary" id="saveButton" type="submit">＋ Add Task</button>
+            <button class="light" id="cancelButton" type="button" hidden>Cancel</button>
+          </div>
+        </form>
+    </section>
+    <div class="footer">Your tasks are saved automatically in this browser.</div>
+  </main>
+</div>
+
+<script>
+const KEY = "taskManagerTasks_v1";
+let tasks = [];
+let editingId = null;
+
+const form = document.getElementById("taskForm");
+const titleInput = document.getElementById("taskTitle");
+const descInput = document.getElementById("taskDescription");
+const list = document.getElementById("taskList");
+const saveButton = document.getElementById("saveButton");
+const cancelButton = document.getElementById("cancelButton");
+
+document.getElementById("today").textContent =
+  new Date().toLocaleDateString("en-US", {weekday:"long", month:"long", day:"numeric"});
+
+try {
+  const stored = localStorage.getItem(KEY);
+  tasks = stored ? JSON.parse(stored) : [];
+  if (!Array.isArray(tasks)) tasks = [];
+} catch (error) {
+  tasks = [];
+}
+
+function saveTasks() {
+  localStorage.setItem(KEY, JSON.stringify(tasks));
+}
+
+function render() {
+  const total = tasks.length;
+  const done = tasks.filter(task => task.completed).length;
+  const pending = total - done;
+  const percent = total === 0 ? 0 : Math.round(done / total * 100);
+
+  document.getElementById("totalCount").textContent = total;
+  document.getElementById("doneCount").textContent = done;
+  document.getElementById("pendingCount").textContent = pending;
+  document.getElementById("listCount").textContent = total + (total === 1 ? " item" : " items");
+  document.getElementById("progressText").textContent = percent + "%";
+  document.getElementById("progressBar").style.width = percent + "%";
+
+  list.innerHTML = "";
+  if (total === 0) {
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.textContent = "No tasks yet. Add your first task using the form.";
+    list.appendChild(empty);
+    return;
+  }
+
+  tasks.forEach(task => {
+    const card = document.createElement("article");
+    card.className = "task" + (task.completed ? " done" : "");
+
+    const info = document.createElement("div");
+    const name = document.createElement("div");
+    name.className = "task-name";
+    name.textContent = task.title;
+
+    const desc = document.createElement("div");
+    desc.className = "task-desc";
+    desc.textContent = task.description || "No description";
+
+    const status = document.createElement("span");
+    status.className = "pill";
+    status.textContent = task.completed ? "Completed" : "Pending";
+    info.append(name, desc, status);
+
+    const actions = document.createElement("div");
+    actions.className = "task-buttons";
+
+    const complete = document.createElement("button");
+    complete.className = "green";
+    complete.textContent = task.completed ? "Undo" : "Complete";
+    complete.addEventListener("click", () => toggleTask(task.id));
+
+    const edit = document.createElement("button");
+    edit.className = "light";
+    edit.textContent = "Edit";
+    edit.addEventListener("click", () => editTask(task.id));
+
+    const remove = document.createElement("button");
+    remove.className = "red";
+    remove.textContent = "Delete";
+    remove.addEventListener("click", () => deleteTask(task.id));
+
+    actions.append(complete, edit, remove);
+    card.append(info, actions);
+    list.appendChild(card);
+  });
+}
+
+form.addEventListener("submit", event => {
+  event.preventDefault();
+  const title = titleInput.value.trim();
+  const description = descInput.value.trim();
+  if (!title) return;
+
+  if (editingId !== null) {
+    const task = tasks.find(item => item.id === editingId);
+    if (task) {
+      task.title = title;
+      task.description = description;
+    }
+  } else {
+    tasks.push({
+      id: Date.now().toString() + Math.random().toString(16).slice(2),
+      title,
+      description,
+      completed: false
+    });
+  }
+  saveTasks();
+  resetForm();
+  render();
+});
+
+function editTask(id) {
+  const task = tasks.find(item => item.id === id);
+  if (!task) return;
+  editingId = id;
+  titleInput.value = task.title;
+  descInput.value = task.description;
+  document.getElementById("formHeading").textContent = "Edit Task";
+  saveButton.textContent = "Save Changes";
+  cancelButton.hidden = false;
+  titleInput.focus();
+}
+
+function deleteTask(id) {
+  if (!confirm("Are you sure you want to delete this task?")) return;
+  tasks = tasks.filter(task => task.id !== id);
+  if (editingId === id) resetForm();
+  saveTasks();
+  render();
+}
+
+function toggleTask(id) {
+  const task = tasks.find(item => item.id === id);
+  if (!task) return;
+  task.completed = !task.completed;
+  saveTasks();
+  render();
+}
+
+function resetForm() {
+  form.reset();
+  editingId = null;
+  document.getElementById("formHeading").textContent = "Add a New Task";
+  saveButton.textContent = "＋ Add Task";
+  cancelButton.hidden = true;
+}
+
+cancelButton.addEventListener("click", resetForm);
+
+function changeTheme(theme) {
+  if (theme === "theme-2") {
+    document.body.classList.add("theme-2");
+    localStorage.setItem("taskManagerTheme", "theme-2");
+  } else {
+    document.body.classList.remove("theme-2");
+    localStorage.setItem("taskManagerTheme", "theme-1");
+  }
+}
+
+const savedTheme = localStorage.getItem("taskManagerTheme");
+
+if (savedTheme === "theme-2") {
+  document.body.classList.add("theme-2");
+}
+
+render();
+</script>
+</body>
+</html>
